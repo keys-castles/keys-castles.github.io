@@ -19,6 +19,10 @@ body { margin: 0;  animation: fadeInAnimation ease 3s; animation-iteration-count
     cursor:pointer;
 }
 
+.nav-bar-item:hover {
+    color: #ffa630;
+}
+
 .nav-bar-item-right {
     margin-left: auto;
     margin-right: 1%;
@@ -70,7 +74,7 @@ body { margin: 0;  animation: fadeInAnimation ease 3s; animation-iteration-count
 
 }
 
-.fadeIn {
+.fadeInUp {
     opacity: 1;
     transform: translateY(0);
 }
@@ -107,13 +111,24 @@ body { margin: 0;  animation: fadeInAnimation ease 3s; animation-iteration-count
     border: white 2px solid;
 }
 
+.tech-showcase {
+    display: inline;
+}
+
+.tech-showcase img {
+    width: 25px;
+    border: none;
+    margin-right: 10px;
+}
+
 .button {
   color: white;
   font-size: 20px;
   font-family: 'Bebas Neue';
   background-color: #262C2C;
   cursor: pointer;
-  padding: 10px;
+
+  
   box-shadow: 0px 6px 0px #4E4E48;
   transition: all 0.1s;
 }
@@ -122,12 +137,17 @@ body { margin: 0;  animation: fadeInAnimation ease 3s; animation-iteration-count
   position:absolute;
   bottom: 20px;
   right: 20px;
+  padding-left: 10px;
+  padding-right: 10px;
+  padding-top: 10px;
 }
 
-.button-mid {
-    position: absolute;
-    left: 50%;
-    transform: translate(-50%, -50%);
+.button-form {
+    padding-left: 0px;
+    padding-right: 0px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    height: 60px;
 }
 
 a, a:hover, a:active, a:visited, a:focus {
@@ -198,6 +218,8 @@ input {
     background-color: #4E4E48;
     color: white;
     font-family: "PT Sans";
+    border: white solid 1px;
+    padding-left: 7px;
 }
 
 textarea {
@@ -205,11 +227,51 @@ textarea {
     color: white;
     resize: none;
     font-family: "PT Sans";
-    border: #767676 inset 2px;
+    border: white solid 1px;
+    padding-left: 7px;
  
 }
 
 ::placeholder {
   color: white;
   opacity: 1;
+}
+
+.notification {
+  color: #ffffff;
+  font-family: "PT Sans";
+  background-color: #262C2C;
+  padding: 10px;
+  border-radius: 5px;
+  display: flex;
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  
+}
+
+.notif-text {
+  margin-left: 20px;
+  margin-top: 2px;
+  margin-right: 20px;
+
+  font-size: 15px;
+}
+
+.warning {
+    border: #ffa630 solid 2px;
+}
+
+.success {
+    border: #00980d solid 2px;
+}
+
+.failure {
+    border: #b80000 solid 2px;
+}
+
+#close:hover {
+  cursor: pointer;
 }
