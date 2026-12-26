@@ -1,9 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader, Wireframe } from "three/examples/jsm/Addons.js";
-import { lightPosition } from "three/src/nodes/TSL.js";
-import { color, xor } from "three/tsl";
-import { Color } from "three/webgpu";
-import { OrbitControls } from "three/examples/jsm/Addons.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const renderer = new THREE.WebGLRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -24,6 +21,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 const perspectiveVector = new THREE.Vector3();
 const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
 scene.background = new THREE.Color( 0x00000 ); // changes background color
 
 
@@ -95,7 +93,7 @@ for (let i = 0; i < dotCount; i++) {
 
 
 //custom 3d mountain model
-loader.load('./mountain_alpine_style_gltf/scene.gltf', (gltf) => {
+loader.load('./mountain_alpine_style_gltf/model-optimized.glb', (gltf) => {
     scene.add(gltf.scene);
 })
 
