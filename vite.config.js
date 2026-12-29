@@ -1,14 +1,13 @@
-import { defineConfig } from 'vite';
-import { resolve } from 'path';
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 
+// https://vite.dev/config/
 export default defineConfig({
-  base: '',
-  build: {
-    rollupOptions: {
-      input: {
-        main: resolve(__dirname, 'index.html'),
-        boids: resolve(__dirname, 'Boids.html'), // Replace with your static HTML file name
-      },
-    },
-  },
-});
+  plugins: [react()],
+  optimizeDeps: {
+    entries: [
+      'index.html',
+      '!deprecated/**'
+    ]
+  }
+})
