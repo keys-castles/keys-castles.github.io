@@ -24,10 +24,10 @@ function App() {
           </Flex>
 
           <Flex gap="1">
-            <TabNav.Link>
+            <TabNav.Link href='https://ig.me/m/keys.castles'>
               <InstagramIcon />
             </TabNav.Link>
-            <TabNav.Link>
+            <TabNav.Link href='https://github.com/keys-castles'>
               <GithubIcon />
             </TabNav.Link>
           </Flex>
