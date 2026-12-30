@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/Addons.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { OrbitControls } from "three/examples/jsm/Addons.js";
+
 
 export default function ThreeBackground() {
     const mountRef = useRef(null);
@@ -12,18 +14,22 @@ export default function ThreeBackground() {
 
         let isMounted = true;
         let loadedModel = null;
+        let mountainGroup = null;
+
+        const disposables = []; // keep track of disposable items
 
         const renderer = new THREE.WebGLRenderer();
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         container.appendChild(renderer.domElement);
+        disposables.push(renderer)
 
         const scene =  new THREE.Scene();
         scene.background = new THREE.Color( 0x000000 );
 
         const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(2.5, 0.05, -1.5);
-        camera.lookAt(0, 1.5, 0);
+        camera.position.set(-0.5, 1.0, 6.0);
+        // camera.lookAt(0, 1.5, 0);
 
         const loader = new GLTFLoader();
         loader.setMeshoptDecoder(MeshoptDecoder);
@@ -33,6 +39,10 @@ export default function ThreeBackground() {
         const light = new THREE.HemisphereLight(0xfffffb, 0x080820, 2);
         scene.add(light);
 
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        disposables.push(controls);
+
         // dodecahedron
         const geometryD = new THREE.DodecahedronGeometry(0.4);
         const edges = new THREE.EdgesGeometry(geometryD, 1);
@@ -40,6 +50,7 @@ export default function ThreeBackground() {
         const dodecahedron = new THREE.LineSegments(edges, materialD);
         scene.add(dodecahedron);
         dodecahedron.position.set(0, 3, 0);
+        disposables.push(geometryD, edges, materialD);
 
         // dots
         const geometryDots = new THREE.SphereGeometry(0.02, 16, 16);
@@ -48,6 +59,7 @@ export default function ThreeBackground() {
         const dotThetas = [];
         const dotPhis = [];
         const dotCount = 50;
+        disposables.push(dotMaterial, geometryDots);
 
 
         for (let i = 0; i < dotCount; i++){
@@ -69,13 +81,73 @@ export default function ThreeBackground() {
         }
 
         // mountain
-        loader.load('/mountain_alpine_style_gltf/model-optimized.glb', (gltf) => {
+        const solidMaterial = new THREE.MeshBasicMaterial({
+            color: 0x060010,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1,
+        })
+
+        const lineMaterial = new THREE.LineBasicMaterial({
+            color: new THREE.Color(0xffffff).multiplyScalar(2.2),
+            toneMapped: false,
+        })
+
+        disposables.push(solidMaterial, lineMaterial);
+
+        loader.load('/mountain_alpine_style_gltf/Mountain.glb', (gltf) => {
             if (!isMounted) {
                 disposeObject(gltf.scene);
                 return;
             }
+
             loadedModel = gltf.scene;
-            scene.add(loadedModel);
+            loadedModel.scale.setScalar(0.003);
+            loadedModel.updateMatrixWorld(true);
+            
+            mountainGroup = new THREE.Group();
+
+            loadedModel.traverse((child) => {
+                if(child.isMesh) {
+                    //solid dark base
+                    const blockerMesh = new THREE.Mesh(child.geometry, solidMaterial);
+
+                    // clean edges
+                    const edgesGeo = new THREE.WireframeGeometry(child.geometry);
+                    const wireLines = new THREE.LineSegments(edgesGeo, lineMaterial);
+
+                    blockerMesh.applyMatrix4(child.matrixWorld);
+                    wireLines.applyMatrix4(child.matrixWorld);
+
+                    disposables.push(edgesGeo);
+                    mountainGroup.add(blockerMesh, wireLines);
+                }
+            })
+
+            scene.add(mountainGroup);
+
+            // loadedModel = gltf.scene;
+            // loadedModel.scale.setScalar(0.003);
+
+            // loadedModel.traverse((child) => {
+            //     if (child.isMesh){
+            //         const oldMaterials = Array.isArray(child.material)
+            //         ? child.material : [child.material];
+
+            //         oldMaterials.forEach((mat) => {
+            //             if (mat) {
+            //                 Object.values(mat).forEach((val) => {
+            //                     if( val && val.isTexture) val.dispose();
+            //                 });
+            //                 mat.dispose();
+            //             }
+            //         });
+
+            //         child.material = wireframeMountain;
+            //     }
+            // });
+
+            // scene.add(loadedModel);
         })
 
         const handleResize = () => {
@@ -88,6 +160,9 @@ export default function ThreeBackground() {
         let animationFrameId;
         const animate = () => {
             animationFrameId = requestAnimationFrame(animate);
+
+            controls.update();
+
 
             dodecahedron.rotation.y += 0.01;
             for (let i = 0; i < dotCount; i++){
@@ -129,21 +204,20 @@ export default function ThreeBackground() {
             cancelAnimationFrame(animationFrameId);
             window.removeEventListener('resize', handleResize);
 
-            geometryD.dispose();
-            edges.dispose();
-            materialD.dispose();
-            geometryDots.dispose();
-            dotMaterial.dispose();
+            disposables.forEach((item) => item.dispose());
 
             if (loadedModel) {
                 scene.remove(loadedModel);
                 disposeObject(loadedModel);
             }
 
+            if (mountainGroup) {
+                scene.remove(mountainGroup);
+            }
+
             if (container.contains(renderer.domElement)){
                 container.removeChild(renderer.domElement);
             }
-            renderer.dispose();
         };
     }, []);
 
@@ -156,8 +230,8 @@ export default function ThreeBackground() {
                 left: 0,
                 width: '100vw',
                 height: '100vh',
-                zIndex: -1,
-                pointerEvents: 'none',
+                zIndex: 0,
+                // pointerEvents: 'none',
             }}
         />
     );

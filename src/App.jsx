@@ -11,7 +11,7 @@ function App() {
     <>
     <ThreeBackground />
 
-    <main style={{ position: 'relative', zIndex: 1 }}>
+    <main style={{ position: 'relative', zIndex: 1, pointerEvents: 'none' }}>
       <Theme appearance="dark" accentColor="orange" grayColor="gray" radius="none" style={{ "--color-background": "transparent" }}>
     
         <TabNav.Root>
