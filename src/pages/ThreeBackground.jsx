@@ -82,7 +82,7 @@ export default function ThreeBackground() {
 
         // mountain
         const solidMaterial = new THREE.MeshBasicMaterial({
-            color: 0x060010,
+            color: 0x000000,
             polygonOffset: true,
             polygonOffsetFactor: 1,
             polygonOffsetUnits: 1,
